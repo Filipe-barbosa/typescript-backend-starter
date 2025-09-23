@@ -1,8 +1,9 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { User } from '../database/entities/user.entity';
 import { CreateUserDto } from './dto/create-user.dto';
+import { DeleteResult } from 'typeorm';
 
 @Injectable()
 export class UsersService {
@@ -28,5 +29,12 @@ export class UsersService {
 
   async findOne(id: number): Promise<User | null> {
     return await this.usersRepository.findOne({ where: { id } });
+  }
+  async delete(id: number): Promise<DeleteResult> {
+    const user = await this.usersRepository.findOne({ where: { id } });
+    if (!user) {
+      throw new NotFoundException(`Usuário com id ${id} não encontrado`);
+    }
+    return await this.usersRepository.delete(id);
   }
 }
